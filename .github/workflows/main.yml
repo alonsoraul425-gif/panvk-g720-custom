@@ -63,7 +63,7 @@ jobs:
           export PKG_CONFIG_LIBDIR=$PWD/../install/lib/pkgconfig
           meson setup build . --cross-file ../android-cross.txt \
             -Dplatforms=android \
-            -Dplatform-sdk-version=35 \
+            -Dplatform-sdk-version=30 \
             -Dandroid-stub=true \
             -Dgallium-drivers= \
             -Dvulkan-drivers=panfrost \
