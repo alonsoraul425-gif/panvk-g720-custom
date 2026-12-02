@@ -10,7 +10,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y meson ninja-build python3-mako python3-yaml python3-pip glslang-tools bison flex unzip zip wget curl git build-essential pkg-config rustc cargo bindgen
+          sudo apt-get install -y libclc-18-dev mesa-common-dev meson ninja-build python3-mako python3-yaml python3-pip glslang-tools bison flex unzip zip wget curl git build-essential pkg-config rustc cargo bindgen
           pip3 install --break-system-packages mako pyyaml
 
       - name: Setup Android NDK
@@ -58,7 +58,9 @@ jobs:
             -Dcpp_rtti=false \
             -Dshader-cache=enabled \
             -Dllvm=disabled \
-            -Dpanfrost-rust=false
+            -Dpanfrost-rust=false \
+            -Dmesa-clc=system \
+            -Dprecomp-compiler=system
           ninja -C build src/panfrost/vulkan/libvulkan_panfrost.so
 
       - name: Package Driver ZIP
