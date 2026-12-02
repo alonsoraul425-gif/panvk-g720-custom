@@ -9,14 +9,15 @@ jobs:
     steps:
       - name: Install dependencies
         run: |
+          sudo add-apt-repository -y ppa:oibaf/graphics-drivers
           sudo apt-get update
-          sudo apt-get install -y libclc-18-dev mesa-common-dev meson ninja-build python3-mako python3-yaml python3-pip glslang-tools bison flex unzip zip wget curl git build-essential pkg-config rustc cargo bindgen
+          sudo apt-get install -y mesa-clc libclc-18-dev mesa-common-dev meson ninja-build python3-mako python3-yaml python3-pip glslang-tools bison flex unzip zip wget curl git build-essential pkg-config
           pip3 install --break-system-packages mako pyyaml
 
       - name: Setup Android NDK
         run: |
-            echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> $GITHUB_ENV
-            rustup target add aarch64-linux-android
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> $GITHUB_ENV
+
       - name: Build libdrm for Android aarch64
         run: |
           git clone --depth 1 --branch main 'https:''//gitlab.freedesktop.org/mesa/drm.git' libdrm
@@ -28,9 +29,8 @@ jobs:
           c_ld = 'lld'
           cpp_ld = 'lld'
           strip = 'NDK_PLACEHOLDER/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip'
-          pkgconfig = '/usr/bin/pkg-config'
-                 rust = ['rustc', '--target=aarch64-linux-android', '-C', 'linker=NDK_PLACEHOLDER/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android35-clang']
-                 
+          pkg-config = '/usr/bin/pkg-config'
+
           [host_machine]
           system = 'android'
           cpu_family = 'aarch64'
@@ -43,11 +43,11 @@ jobs:
 
       - name: Clone Mesa 27 and build PanVK Kbase CSF
         run: |
-         git clone --depth 1 --branch main 'https:''//gitlab.freedesktop.org/mesa/mesa.git' mesa
-         cd mesa
+          git clone --depth 1 --branch main 'https:''//gitlab.freedesktop.org/mesa/mesa.git' mesa
+          cd mesa
           export PKG_CONFIG_PATH=$PWD/../install/lib/pkgconfig
           export PKG_CONFIG_LIBDIR=$PWD/../install/lib/pkgconfig
-                 meson setup build . --cross-file ../android-cross.txt \
+          meson setup build . --cross-file ../android-cross.txt \
             -Dplatforms=android \
             -Dplatform-sdk-version=35 \
             -Dandroid-stub=true \
@@ -59,7 +59,7 @@ jobs:
             -Dshader-cache=enabled \
             -Dllvm=disabled \
             -Dpanfrost-rust=false \
-            -Dmesa-clc=auto \
+            -Dmesa-clc=system \
             -Dgallium-rusticl=false
           ninja -C build src/panfrost/vulkan/libvulkan_panfrost.so
 
