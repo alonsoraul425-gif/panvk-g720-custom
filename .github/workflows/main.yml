@@ -10,12 +10,13 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y meson ninja-build python3-mako python3-yaml python3-pip glslang-tools bison flex unzip zip wget curl git build-essential pkg-config
+          sudo apt-get install -y meson ninja-build python3-mako python3-yaml python3-pip glslang-tools bison flex unzip zip wget curl git build-essential pkg-config rustc cargo bindgen
           pip3 install --break-system-packages mako pyyaml
 
       - name: Setup Android NDK
         run: |
             echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> $GITHUB_ENV
+            rustup target add aarch64-linux-android
       - name: Build libdrm for Android aarch64
         run: |
           git clone --depth 1 --branch main 'https:''//gitlab.freedesktop.org/mesa/drm.git' libdrm
@@ -28,6 +29,8 @@ jobs:
           cpp_ld = 'lld'
           strip = 'NDK_PLACEHOLDER/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip'
           pkgconfig = '/usr/bin/pkg-config'
+                 rust = ['rustc', '--target=aarch64-linux-android', '-C', 'linker=NDK_PLACEHOLDER/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android35-clang']
+                 
           [host_machine]
           system = 'android'
           cpu_family = 'aarch64'
