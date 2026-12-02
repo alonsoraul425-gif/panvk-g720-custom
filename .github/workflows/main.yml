@@ -1,4 +1,4 @@
-wname: Build PanVK G720 Custom
+name: Build PanVK G720 Custom
 
 on:
   workflow_dispatch:
@@ -36,7 +36,7 @@ jobs:
           EOF
           sed -i "s|NDK_PLACEHOLDER|$ANDROID_NDK_HOME|g" android-cross.txt
           meson setup libdrm/build libdrm --cross-file android-cross.txt --prefix=$PWD/install -Ddefault_library=shared -Dintel=disabled -Dradeon=disabled -Damdgpu=disabled -Dnouveau=disabled -Dvmwgfx=disabled -Domap=disabled -Dexynos=disabled -Dtegra=disabled -Dvc4=disabled -Detnaviv=disabled -Dcairo-tests=disabled -Dtests=false -Dman-pages=disabled -Dvalgrind=disabled
-          ninja -C libdrm/build installs
+          ninja -C libdrm/build install
 
       - name: Clone Mesa 27 and build PanVK Kbase CSF
         run: |
