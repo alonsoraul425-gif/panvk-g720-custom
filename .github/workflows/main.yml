@@ -61,6 +61,18 @@ jobs:
           cd mesa
           export PKG_CONFIG_PATH=$PWD/../install/lib/pkgconfig
           export PKG_CONFIG_LIBDIR=$PWD/../install/lib/pkgconfig
+          cat << 'EOF' > src/vulkan/vulkan-app-loader.sym
+          {
+            global:
+              vk_icdGetInstanceProcAddr;
+              vk_icdGetPhysicalDeviceProcAddr;
+              vk_icdNegotiateLoaderICDInterfaceVersion;
+              vkGetInstanceProcAddr;
+              vkGetDeviceProcAddr;
+            local:
+              *;
+          };
+          EOF
           meson setup build . --cross-file ../android-cross.txt \
             -Dplatforms=android \
             -Dplatform-sdk-version=30 \
