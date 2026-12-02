@@ -42,13 +42,12 @@ jobs:
         run: |
           git clone --depth 1 --branch main 'https:''//gitlab.freedesktop.org/mesa/mesa.git' mesa
           export PKG_CONFIG_PATH=$PWD/../install/lib/pkgconfig
-          meson setup build --cross-file ../android-cross.txt \
+                 meson setup build . --cross-file ../android-cross.txt \
             -Dplatforms=android \
             -Dplatform-sdk-version=35 \
             -Dandroid-stub=true \
             -Dgallium-drivers= \
             -Dvulkan-drivers=panfrost \
-            -Dpanfrost-drivers=kbase \
             -Dbuildtype=release \
             -Db_lto=true \
             -Dcpp_rtti=false \
