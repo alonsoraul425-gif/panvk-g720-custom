@@ -59,8 +59,8 @@ jobs:
             -Dshader-cache=enabled \
             -Dllvm=disabled \
             -Dpanfrost-rust=false \
-            -Dmesa-clc=system \
-            -Dprecomp-compiler=system
+            -Dmesa-clc=auto \
+            -Dgallium-rusticl=false
           ninja -C build src/panfrost/vulkan/libvulkan_panfrost.so
 
       - name: Package Driver ZIP
