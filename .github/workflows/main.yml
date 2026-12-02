@@ -1,4 +1,4 @@
-name: Build PanVK G720 Custom
+name: Build PanVK G720 Hybrid
 
 on:
   workflow_dispatch:
@@ -6,41 +6,34 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y meson ninja-build python3-mako python3-yaml python3-pip glslang-tools spirv-tools spirv-tools-dev libclc-22-dev libllvmspirvlib-22-dev libclang-22-dev libclang-cpp22-dev
-          pip3 install --break-system-packages mako pyyaml
 
-      - name: Setup Android NDK
+      - name: Clone Mesa 27 and zenithblue css patches
         run: |
-          echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> $GITHUB_ENV
-
-      - name: Clone Mesa 27 and zenithblue-oss patches
-        run: |
-          git clone --depth 1 --branch main 'https:''//gitlab.freedesktop.org/mesa/mesa.git' mesa
-          git clone --depth 1 https://github.com/zenithblue-oss/panvk-kbase-android.git patchset
+          git clone --depth 1 https://freedesktop.org mesa
+          git clone --depth 1 https://github.com patchset
           cd mesa
-          for p in ../patchset/patches/*.patch ../patchset/patches/*/*.patch; do
-            [ -f "$p" ] && git apply --3way "$p" || true
-          done
+          for p in ../patchset/patches/*.patch; do git apply "$p" || true; done
 
       - name: Build host mesa_clc
         run: |
           cd mesa
-          meson setup build-host . -Dplatforms= -Dgallium-drivers= -Dvulkan-drivers= -Dmesa-clc=enabled -Dinstall-mesa-clc=true -Dprefix=/usr/local
+          meson setup build-host . -Dplatforms= -Dgallium-drivers= -Dvulkan-drivers= -Dtools=panfrost -Dmesa-clc=enabled -Dinstall-mesa-clc=true -Dprefix=/usr/local
           sudo ninja -C build-host install
-          rm -rf build-host
 
       - name: Build libdrm for Android aarch64
         run: |
-          git clone --depth 1 --branch main 'https:''//gitlab.freedesktop.org/mesa/drm.git' libdrm
+          git clone --depth 1 https://freedesktop.org libdrm
           cat << 'EOF' > android-cross.txt
           [binaries]
           ar = 'NDK_PLACEHOLDER/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar'
-          c = ['NDK_PLACEHOLDER/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android35-clang', '--sysroot=NDK_PLACEHOLDER/toolchains/llvm/prebuilt/linux-x86_64/sysroot']
-          cpp = ['NDK_PLACEHOLDER/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android35-clang++', '--sysroot=NDK_PLACEHOLDER/toolchains/llvm/prebuilt/linux-x86_64/sysroot', '-fno-exceptions', '-fno-unwind-tables', '-fno-asynchronous-unwind-tables', '--start-no-unused-arguments', '-static-libstdc++', '--end-no-unused-arguments']
+          c = ['NDK_PLACEHOLDER/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android30-clang']
+          cpp = ['NDK_PLACEHOLDER/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android30-clang++']
           c_ld = 'lld'
           cpp_ld = 'lld'
           strip = 'NDK_PLACEHOLDER/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip'
@@ -53,7 +46,7 @@ jobs:
           endian = 'little'
           EOF
           sed -i "s|NDK_PLACEHOLDER|$ANDROID_NDK_HOME|g" android-cross.txt
-          meson setup libdrm/build libdrm --cross-file android-cross.txt --prefix=$PWD/install -Ddefault_library=shared -Dintel=disabled -Dradeon=disabled -Damdgpu=disabled -Dnouveau=disabled -Dvmwgfx=disabled -Domap=disabled -Dexynos=disabled -Dtegra=disabled -Dvc4=disabled -Detnaviv=disabled -Dcairo-tests=disabled -Dtests=false -Dman-pages=disabled -Dvalgrind=disabled
+          meson setup libdrm/build libdrm --cross-file android-cross.txt --prefix=$PWD/install -Dintel=disabled -Dradeon=disabled -Damdgpu=disabled -Dnouveau=disabled -Dvmwgfx=disabled -Domap=disabled -Dexynos=disabled -Dfreedreno=disabled -Dtegra=disabled -Dvc4=disabled -Detnaviv=disabled -Dcairo-tests=disabled -Dvalgrind=disabled -Dtests=false
           ninja -C libdrm/build install
 
       - name: Compile PanVK G720 Hybrid
@@ -86,49 +79,29 @@ jobs:
             -Dllvm=disabled \
             -Dpanfrost-rust=false \
             -Dmesa-clc=system \
+            -Dprecomp-compiler=system \
             -Dgallium-rusticl=false
           ninja -C build src/panfrost/vulkan/libvulkan_panfrost.so
 
       - name: Package Driver ZIP
         run: |
-          mkdir -p driver_pkg
-          cp mesa/build/src/panfrost/vulkan/libvulkan_panfrost.so driver_pkg/
-          cp install/lib/libdrm.so driver_pkg/
-          cp $ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so driver_pkg/libc++.so
-          $ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip --strip-unneeded driver_pkg/*.so || true
-
-          cat << 'EOF' > driver_pkg/meta.json
+          mkdir -p dist
+          cp mesa/build/src/panfrost/vulkan/libvulkan_panfrost.so dist/vulkan.panfrost.so
+          cat << 'EOF' > dist/meta.json
           {
             "schemaVersion": 1,
-            "name": "PanVK-G720-Hybrid-Mesa27",
-            "author": "alonsoraul425-gif",
-            "packageVersion": "27.0.0-hybrid-custom",
-            "vendor": "Mesa",
-            "driverVersion": "Mesa 27.0.0-devel",
-            "mesaVersion": "27.0.0-devel",
-            "minApi": 35,
-            "description": "Hybrid PanVK Kbase CSF driver combining Mesa 27 with zenithblue-oss patches for Mali-G720",
-            "libraryName": "libvulkan_panfrost.so",
-            "abi": "android-aarch64-bionic",
-            "backend": "panvk-kbase",
-            "kernelInterface": "mali_kbase",
-            "profile": "g720-v12-csf",
-            "frontend": "CSF",
-            "companionLibraries": [
-              "libdrm.so",
-              "libc++.so"
-            ]
+            "name": "PanVK G720 Hybrid (Mesa 27 + zenithblue)",
+            "description": "Custom PanVK driver for Mali-G720 / Immortalis",
+            "author": "alonsoraul",
+            "driverVersion": "27.0.0-devel",
+            "libraryName": "vulkan.panfrost.so"
           }
           EOF
-
-          cp driver_pkg/meta.json driver_pkg/MANIFEST.json
-          cd driver_pkg
-          sha256sum *.so meta.json MANIFEST.json > SHA256SUMS.txt
-          zip -r ../PanVK-G720-Hybrid-Mesa27.zip *
+          cd dist && zip -r ../PanVK-G720-Hybrid.zip .
 
       - name: Upload Compiled Driver
         uses: actions/upload-artifact@v4
         with:
-          name: PanVK-G720-Hybrid-Mesa27
-          path: PanVK-G720-Hybrid-Mesa27.zip
-          
+          name: PanVK-G720-Hybrid
+          path: PanVK-G720-Hybrid.zip
+          a
