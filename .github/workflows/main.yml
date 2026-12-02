@@ -29,7 +29,7 @@ jobs:
       - name: Build host mesa_clc
         run: |
           cd mesa
-          meson setup build-host . -Dgallium-drivers= -Dvulkan-drivers= -Dmesa-clc=enabled -Dinstall-mesa-clc=true --prefix=/usr/local
+          meson setup build-host . -Dplatforms= -Dgallium-drivers= -Dvulkan-drivers= -Dmesa-clc=enabled -Dinstall-mesa-clc=true -Dprefix=/usr/local
           sudo ninja -C build-host install
           rm -rf build-host
 
