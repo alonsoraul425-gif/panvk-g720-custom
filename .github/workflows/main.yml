@@ -16,7 +16,6 @@ jobs:
       - name: Setup Android NDK
         run: |
           echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> $GITHUB_ENV
-
       - name: Build libdrm for Android aarch64
         run: |
                     git clone --depth 1 --branch main 'https:''//gitlab.freedesktop.org/mesa/drm.git' libdrm
