@@ -27,7 +27,7 @@ jobs:
           c_ld = 'lld'
           cpp_ld = 'lld'
           strip = 'NDK_PLACEHOLDER/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip'
-
+          pkgconfig = '/usr/bin/pkg-config'
           [host_machine]
           system = 'android'
           cpu_family = 'aarch64'
@@ -42,8 +42,8 @@ jobs:
         run: |
          git clone --depth 1 --branch main 'https:''//gitlab.freedesktop.org/mesa/mesa.git' mesa
          cd mesa
-         export PKG_CONFIG_PATH=$PWD/../install/lib/pkgconfig
           export PKG_CONFIG_PATH=$PWD/../install/lib/pkgconfig
+          export PKG_CONFIG_LIBDIR=$PWD/../install/lib/pkgconfig
                  meson setup build . --cross-file ../android-cross.txt \
             -Dplatforms=android \
             -Dplatform-sdk-version=35 \
