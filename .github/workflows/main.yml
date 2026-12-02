@@ -10,7 +10,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y meson ninja-build python3-mako python3-yaml python3-pip glslang-tools spirv-tools libclc-22-dev libllvmspirvlib-22-dev
+          sudo apt-get install -y meson ninja-build python3-mako python3-yaml python3-pip glslang-tools spirv-tools spirv-tools-dev libclc-22-dev libllvmspirvlib-22-dev
           pip3 install --break-system-packages mako pyyaml
 
       - name: Setup Android NDK
