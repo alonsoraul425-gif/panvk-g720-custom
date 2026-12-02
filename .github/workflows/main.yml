@@ -51,7 +51,7 @@ jobs:
             -Dgallium-drivers= \
             -Dvulkan-drivers=panfrost \
             -Dbuildtype=release \
-            -Db_lto=true \
+            -Db_lto=false \
             -Dcpp_rtti=false \
             -Dshader-cache=enabled \
             -Dllvm=disabled
