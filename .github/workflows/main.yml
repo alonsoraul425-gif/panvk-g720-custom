@@ -40,7 +40,9 @@ jobs:
 
       - name: Clone Mesa 27 and build PanVK Kbase CSF
         run: |
-          git clone --depth 1 --branch main 'https:''//gitlab.freedesktop.org/mesa/mesa.git' mesa
+         git clone --depth 1 --branch main 'https:''//gitlab.freedesktop.org/mesa/mesa.git' mesa
+         cd mesa
+         export PKG_CONFIG_PATH=$PWD/../install/lib/pkgconfig
           export PKG_CONFIG_PATH=$PWD/../install/lib/pkgconfig
                  meson setup build . --cross-file ../android-cross.txt \
             -Dplatforms=android \
