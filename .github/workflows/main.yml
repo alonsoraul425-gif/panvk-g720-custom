@@ -57,7 +57,8 @@ jobs:
             -Db_lto=false \
             -Dcpp_rtti=false \
             -Dshader-cache=enabled \
-            -Dllvm=disabled
+            -Dllvm=disabled \
+            -Dpanfrost-rust=false
           ninja -C build src/panfrost/vulkan/libvulkan_panfrost.so
 
       - name: Package Driver ZIP
