@@ -3,6 +3,11 @@ name: Build PanVK G720 Hybrid
 on:
   workflow_dispatch:
 
+env:
+  MESA_REPO: "https://freedesktop.org"
+  PATCH_REPO: "https://github.com"
+  DRM_REPO: "https://freedesktop.org"
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,8 +20,8 @@ jobs:
 
       - name: Clone Mesa 27 and zenithblue patches
         run: |
-          git clone --depth 1 https://freedesktop.org mesa
-          git clone --depth 1 https://github.com/zenithblue-oss/panvk-kbase-android.git patchset
+          git clone --depth 1 "$MESA_REPO" mesa
+          git clone --depth 1 "$PATCH_REPO" patchset
           cd mesa
           for p in ../patchset/patches/*.patch; do
             echo "Aplicando $p"
@@ -31,7 +36,7 @@ jobs:
 
       - name: Build libdrm for Android aarch64
         run: |
-          git clone --depth 1 https://freedesktop.org libdrm
+          git clone --depth 1 "$DRM_REPO" libdrm
           cat << 'EOF' > android-cross.txt
           [binaries]
           ar = 'NDK_PLACEHOLDER/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar'
@@ -122,4 +127,3 @@ jobs:
         with:
           name: PanVK-G720-Hybrid
           path: PanVK-G720-Hybrid.zip
-          
