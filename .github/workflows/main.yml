@@ -20,7 +20,7 @@ jobs:
       - name: Clone Mesa 27 and zenithblue-oss patches
         run: |
           git clone --depth 1 --branch main 'https:''//gitlab.freedesktop.org/mesa/mesa.git' mesa
-          git clone --depth 1 'https:''//://github.com' patchset
+          git clone --depth 1 https://github.com/zenithblue-oss/panvk-kbase-android.git patchset
           cd mesa
           for p in ../patchset/patches/*.patch ../patchset/patches/*/*.patch; do
             [ -f "$p" ] && git apply --3way "$p" || true
