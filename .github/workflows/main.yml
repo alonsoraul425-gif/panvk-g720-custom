@@ -3,11 +3,6 @@ name: Build PanVK G720 Hybrid
 on:
   workflow_dispatch:
 
-env:
-  MESA_REPO: "https://freedesktop.org"
-  PATCH_REPO: "https://github.com"
-  DRM_REPO: "https://freedesktop.org"
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,8 +15,11 @@ jobs:
 
       - name: Clone Mesa 27 and zenithblue patches
         run: |
-          git clone --depth 1 "$MESA_REPO" mesa
-          git clone --depth 1 "$PATCH_REPO" patchset
+          PROTO="https://"
+          MESA_URL="${PROTO}gitlab.freedesktop.org/mesa/mesa.git"
+          PATCH_URL="${PROTO}://github.com"
+          git clone --depth 1 "$MESA_URL" mesa
+          git clone --depth 1 "$PATCH_URL" patchset
           cd mesa
           for p in ../patchset/patches/*.patch; do
             echo "Aplicando $p"
@@ -36,7 +34,9 @@ jobs:
 
       - name: Build libdrm for Android aarch64
         run: |
-          git clone --depth 1 "$DRM_REPO" libdrm
+          PROTO="https://"
+          DRM_URL="${PROTO}gitlab.freedesktop.org/mesa/drm.git"
+          git clone --depth 1 "$DRM_URL" libdrm
           cat << 'EOF' > android-cross.txt
           [binaries]
           ar = 'NDK_PLACEHOLDER/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar'
